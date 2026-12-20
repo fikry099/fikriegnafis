@@ -15,6 +15,7 @@ import {
   Map as MapIcon,
   MapPin,
   Palette,
+  Phone,
   Server,
   Database,
   type LucideIcon,
@@ -145,6 +146,7 @@ const profileIcons: Record<ProfileLinkKind, LucideIcon> = {
   github: Code2,
   linkedin: ExternalLink,
   email: Mail,
+  phone: Phone,
   cv: FileDown,
 }
 
@@ -265,10 +267,10 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
       <button
         type="button"
         aria-expanded={expanded}
-        className="flex w-full items-start justify-between gap-3 p-4 text-left transition hover:bg-white/[0.04]"
+        className="flex w-full flex-col gap-2 p-4 text-left transition hover:bg-white/[0.04] sm:flex-row sm:items-start sm:justify-between"
         onClick={() => setExpanded((current) => !current)}
       >
-        <span className="flex min-w-0 items-start gap-3">
+        <span className="flex w-full min-w-0 items-start gap-3 sm:w-auto">
           <img
             src={project.logo}
             alt=""
@@ -279,12 +281,12 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
             <span className="block text-base font-medium text-slate-100">
               {project.name}
             </span>
-            <span className="mt-1 block text-base leading-7 text-slate-400">
+            <span className="mt-1 block text-sm leading-5 text-slate-400 sm:text-base sm:leading-7">
               {project.summary}
             </span>
           </span>
         </span>
-        <span className="flex w-[44%] shrink-0 items-center justify-end gap-2">
+        <span className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-[44%] sm:justify-end">
           <span className="min-w-0 max-w-full whitespace-normal break-words rounded-full border border-amber-200/20 bg-amber-200/10 px-2.5 py-1 text-center text-xs font-semibold leading-4 text-amber-100">
             {project.status}
           </span>
@@ -475,16 +477,25 @@ function ProfileAction({ link }: { link: ProfileLink }) {
   }
 
   const isEmail = link.kind === 'email'
+  const isPhone = link.kind === 'phone'
   return (
     <a
-      href={isEmail ? `mailto:${link.url}` : link.url}
-      target={isEmail ? undefined : '_blank'}
-      rel={isEmail ? undefined : 'noreferrer'}
+      href={
+        isEmail
+          ? `mailto:${link.url}`
+          : isPhone
+            ? `tel:${link.url}`
+            : link.url
+      }
+      target={isEmail || isPhone ? undefined : '_blank'}
+      rel={isEmail || isPhone ? undefined : 'noreferrer'}
       className={`${className} border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/10`}
     >
       <Icon size={15} aria-hidden="true" />
       {link.label}
-      {!isEmail && <ExternalLink size={12} aria-hidden="true" />}
+      {!isEmail && !isPhone && (
+        <ExternalLink size={12} aria-hidden="true" />
+      )}
     </a>
   )
 }
@@ -675,43 +686,43 @@ export function DetailModal() {
       {content && activeTarget !== 'overview' && (
         <section
           aria-labelledby="portfolio-detail-title"
-          className="absolute inset-x-3 bottom-24 z-20 [perspective:1400px] md:inset-x-auto md:right-6 md:top-1/2 md:bottom-auto md:w-[min(50vw,52rem)] md:-translate-y-1/2"
+          className="absolute inset-x-2 bottom-3 z-20 [perspective:1400px] md:inset-x-auto md:right-6 md:top-1/2 md:bottom-auto md:w-[min(50vw,52rem)] md:-translate-y-1/2"
         >
-        <div
-          ref={cardRef}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={resetCardTilt}
-          className="detail-modal-card relative flex max-h-[min(68dvh,42rem)] w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/75 shadow-2xl shadow-black/30 backdrop-blur-2xl md:max-h-[80dvh]"
-        >
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/8 bg-slate-950/30 px-5 py-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200/80">
-                {content.eyebrow}
-              </p>
-              <h2
-                id="portfolio-detail-title"
-                className="mt-1 text-xl font-semibold text-white"
+          <div
+            ref={cardRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={resetCardTilt}
+            className="detail-modal-card relative flex h-[min(68dvh,42rem)] max-h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/80 shadow-2xl shadow-black/30 backdrop-blur-2xl md:h-auto md:max-h-[80dvh]"
+          >
+            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/8 bg-slate-950/30 px-5 py-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200/80">
+                  {content.eyebrow}
+                </p>
+                <h2
+                  id="portfolio-detail-title"
+                  className="mt-1 text-xl font-semibold text-white"
+                >
+                  {content.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound()
+                  setActiveTarget('overview')
+                }}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10"
+                aria-label="Kembali ke tampilan ruangan"
               >
-                {content.title}
-              </h2>
+                <ArrowLeft size={14} aria-hidden="true" />
+                Kembali
+              </button>
+            </header>
+            <div className="detail-scroll min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 sm:py-5">
+              <DetailBody target={activeTarget} />
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                playClickSound()
-                setActiveTarget('overview')
-              }}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10"
-              aria-label="Kembali ke tampilan ruangan"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              Kembali
-            </button>
-          </header>
-          <div className="detail-scroll min-h-0 overflow-y-auto overscroll-contain px-5 py-5">
-            <DetailBody target={activeTarget} />
           </div>
-        </div>
         </section>
       )}
     </>

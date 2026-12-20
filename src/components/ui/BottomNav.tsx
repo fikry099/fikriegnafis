@@ -32,7 +32,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi portofolio"
-      className="absolute inset-x-3 bottom-3 z-20 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/75 p-1.5 shadow-2xl backdrop-blur-xl sm:gap-2"
+      className={`absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto grid w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] grid-cols-5 gap-1 rounded-2xl border border-white/10 bg-slate-950/80 p-1.5 shadow-2xl backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:flex sm:w-fit sm:max-w-[calc(100%-1.5rem)] sm:items-center sm:gap-2 ${
+        activeTarget !== 'overview' ? 'max-md:hidden' : ''
+      }`}
     >
       {navigationItems.map(({ label, target, Icon }) => {
         const isActive = target !== 'overview' && activeTarget === target
@@ -41,21 +43,28 @@ export function BottomNav() {
           <button
             key={target}
             type="button"
+            aria-label={label}
             aria-pressed={isActive}
+            title={label}
             onClick={() => {
               document.body.style.cursor = 'default'
               setHoveredItem(null)
               playClickSound()
               setActiveTarget(target)
             }}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm ${
+            className={`flex min-h-12 w-full items-center justify-center rounded-xl px-2 py-1.5 text-center text-[10px] font-medium leading-3 transition-colors sm:min-h-0 sm:w-auto sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm ${
+              target === 'overview' ? 'max-sm:hidden' : ''
+            } ${
               isActive
                 ? 'bg-amber-300/15 text-amber-200'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}
           >
-            <Icon aria-hidden="true" size={16} />
-            <span>{label}</span>
+            <Icon
+              aria-hidden="true"
+              className="size-7 shrink-0 sm:size-4"
+            />
+            <span className="sr-only sm:not-sr-only">{label}</span>
           </button>
         )
       })}

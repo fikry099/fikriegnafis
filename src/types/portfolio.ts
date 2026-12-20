@@ -50,7 +50,7 @@ export interface SkillGroup {
   skills: string[]
 }
 
-export type ProfileLinkKind = 'github' | 'linkedin' | 'email' | 'cv'
+export type ProfileLinkKind = 'github' | 'linkedin' | 'email' | 'phone' | 'cv'
 
 export interface ProfileLink {
   label: string

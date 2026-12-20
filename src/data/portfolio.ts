@@ -250,7 +250,7 @@ export const portfolio: PortfolioData = {
     organization: 'Mahasiswa Sistem Informasi UNJAYA',
     location: 'Yogyakarta, Indonesia',
     summary: [
-      'Saya Fikri Egnafis, mahasiswa Sistem Informasi di Universitas Jenderal Achmad Yani Yogyakarta z`(UNJAYA) dengan ketertarikan kuat pada pengembangan perangkat lunak dan solusi digital end-to-end. Sejak semester awal, saya aktif membangun kompetensi praktis di bidang full-stack web development, arsitektur database, integrasi API, hingga deployment server secara mandiri.',
+      'Saya Fikri Egnafis, mahasiswa Sistem Informasi di Universitas Jenderal Achmad Yani Yogyakarta (UNJAYA) dengan ketertarikan kuat pada pengembangan perangkat lunak dan solusi digital end-to-end. Sejak semester awal, saya aktif membangun kompetensi praktis di bidang full-stack web development, arsitektur database, integrasi API, hingga deployment server secara mandiri.',
       'Didorong oleh rasa ingin tahu yang tinggi dan kebiasaan belajar langsung lewat praktik, saya terbiasa mengeksekusi kebutuhan nyata menjadi sistem yang rapi, fungsional, dan siap digunakan.',
     ],
     interests: [
@@ -269,12 +269,17 @@ export const portfolio: PortfolioData = {
       {
         label: 'LinkedIn',
         kind: 'linkedin',
-        url: null,
+        url: 'https://www.linkedin.com/in/fikriegnafis/',
       },
       {
-        label: 'Email',
+        label: 'fikryyeg@gmail.com',
         kind: 'email',
-        url: null,
+        url: 'fikryyeg@gmail.com',
+      },
+      {
+        label: '089692721400',
+        kind: 'phone',
+        url: '+6289692721400',
       },
       {
         label: 'Download CV',

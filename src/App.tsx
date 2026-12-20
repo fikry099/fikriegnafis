@@ -346,28 +346,30 @@ function App() {
         <>
           <header
             ref={identityCardRef}
-            className="identity-card pointer-events-none absolute left-4 top-4 z-10 w-[min(22rem,calc(100%-2rem))] rounded-2xl border border-white/10 bg-slate-950/65 p-4 shadow-xl shadow-black/25 backdrop-blur-xl sm:left-6 sm:top-6"
+            className={`identity-card pointer-events-none absolute left-3 top-3 z-10 w-[min(22rem,calc(100%-1.5rem))] rounded-2xl border border-white/10 bg-slate-950/65 p-2.5 shadow-xl shadow-black/25 backdrop-blur-xl sm:left-6 sm:top-6 sm:p-4 ${
+              activeTarget !== 'overview' ? 'max-md:hidden' : ''
+            }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <img
                 src="/FE-nobg.png"
                 alt=""
                 aria-hidden="true"
-                className="size-14 shrink-0 object-contain drop-shadow-[0_0_8px_rgba(251,191,36,0.2)]"
+                className="size-10 shrink-0 object-contain drop-shadow-[0_0_8px_rgba(251,191,36,0.2)] sm:size-14"
               />
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/80">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-amber-200/80 sm:text-[10px] sm:tracking-[0.2em]">
                   Portofolio Interaktif
                 </p>
-                <h1 className="mt-0.5 truncate text-base font-semibold text-white">
+                <h1 className="mt-0.5 truncate text-sm font-semibold text-white sm:text-base">
                   Fikri Egnafis
                 </h1>
-                <p className="mt-0.5 truncate text-xs text-slate-400">
+                <p className="mt-0.5 truncate text-[11px] text-slate-400 sm:text-xs">
                   Full-Stack Developer
                 </p>
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/8 pt-2.5 text-[11px] text-slate-400">
+            <div className="mt-3 hidden flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/8 pt-2.5 text-[11px] text-slate-400 sm:flex">
               <span>Seret untuk memutar</span>
               <span className="size-1 rounded-full bg-amber-200/70" />
               <span>Scroll untuk zoom</span>

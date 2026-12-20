@@ -1,5 +1,5 @@
 const musicPath = '/audio/ambient.mp3'
-const musicVolume = 0.2
+const musicVolume = 0.32
 
 let audioContext: AudioContext | null = null
 let backgroundMusic: HTMLAudioElement | null = null
@@ -60,11 +60,11 @@ function playTone(
 }
 
 export function playHoverSound() {
-  playTone(760, 580, 0.055, 0.05, 'sine')
+  playTone(760, 580, 0.055, 0.08, 'sine')
 }
 
 export function playClickSound() {
-  playTone(320, 185, 0.09, 0.16, 'triangle')
+  playTone(320, 185, 0.09, 0.25, 'triangle')
 }
 
 export function playWhooshSound() {
@@ -90,7 +90,7 @@ export function playWhooshSound() {
   filter.frequency.setValueAtTime(900, now)
   filter.frequency.exponentialRampToValueAtTime(240, now + duration)
   gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.exponentialRampToValueAtTime(0.09, now + 0.055)
+  gain.gain.exponentialRampToValueAtTime(0.15, now + 0.055)
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
   source.connect(filter)
   filter.connect(gain)

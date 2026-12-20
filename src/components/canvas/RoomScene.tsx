@@ -25,10 +25,15 @@ interface CameraPreset {
 }
 
 const overviewAzimuth = {
-  min: 0.31,
-  max: 0.575,
+  min: -Math.PI / 2,
+  max: Math.PI / 2,
 }
-const maxCameraDistance = 5.5
+const mobileOverviewAzimuth = {
+  min: -1.05,
+  max: 1.05,
+}
+const maxCameraDistance = 8.5
+const mobileMaxCameraDistance = 7
 
 const cameraPresets: Record<SceneTarget, CameraPreset> = {
   overview: {
@@ -67,15 +72,59 @@ const cameraPresets: Record<SceneTarget, CameraPreset> = {
   },
 }
 
+const mobileOverviewCamera: Pick<CameraPreset, 'position' | 'target'> = {
+  position: [6.22, 3.27, 4.82],
+  target: [2, 2.65, -0.2],
+}
+
 type ControlsInstance = ComponentRef<typeof OrbitControls>
 
 interface CameraControllerProps {
   controlsRef: RefObject<ControlsInstance | null>
 }
 
+interface ResponsiveOrbitControlsProps {
+  controlsRef: RefObject<ControlsInstance | null>
+}
+
+function ResponsiveOrbitControls({
+  controlsRef,
+}: ResponsiveOrbitControlsProps) {
+  const aspect = useThree((state) => state.size.width / state.size.height)
+  const isPortrait = aspect < 0.85
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enableDamping
+      enablePan={false}
+      enableRotate
+      enableZoom
+      minDistance={2}
+      maxDistance={
+        isPortrait ? mobileMaxCameraDistance : maxCameraDistance
+      }
+      minAzimuthAngle={
+        isPortrait ? mobileOverviewAzimuth.min : overviewAzimuth.min
+      }
+      maxAzimuthAngle={
+        isPortrait ? mobileOverviewAzimuth.max : overviewAzimuth.max
+      }
+      minPolarAngle={isPortrait ? 0.9 : 0.65}
+      maxPolarAngle={Math.PI / 2 - 0.12}
+      target={cameraPresets.overview.target}
+    />
+  )
+}
+
 function CameraController({ controlsRef }: CameraControllerProps) {
   const camera = useThree((state) => state.camera)
   const aspect = useThree((state) => state.size.width / state.size.height)
+  const isPortrait = aspect < 0.85
+  const maxDistance = isPortrait
+    ? mobileMaxCameraDistance
+    : maxCameraDistance
   const activeTarget = useSceneStore((state) => state.activeTarget)
   const setCameraTransitioning = useSceneStore(
     (state) => state.setCameraTransitioning,
@@ -97,16 +146,26 @@ function CameraController({ controlsRef }: CameraControllerProps) {
     setCameraTransitioning(true)
     const preset = cameraPresets[activeTarget]
     const aspectScale = Math.min(aspect / 1.6, 1)
-    const position = preset.position.map(
+    const basePosition = preset.position.map(
       (coordinate, index) =>
         coordinate +
         (preset.positionOffset?.[index] ?? preset.focusOffset[index]) *
           aspectScale,
     )
-    const target = preset.target.map(
-      (coordinate, index) =>
-        coordinate + preset.focusOffset[index] * aspectScale,
-    )
+    const mobileFocusTargetOffset =
+      activeTarget !== 'overview' && aspect < 0.85 ? 0.8 : 0
+    const isMobileOverview = activeTarget === 'overview' && aspect < 0.85
+    const target = isMobileOverview
+      ? mobileOverviewCamera.target
+      : preset.target.map(
+          (coordinate, index) =>
+            coordinate +
+            preset.focusOffset[index] * aspectScale -
+            (index === 1 ? mobileFocusTargetOffset : 0),
+        )
+    const position = isMobileOverview
+      ? mobileOverviewCamera.position
+      : basePosition
     controls.enabled = false
     controls.minAzimuthAngle = -Infinity
     controls.maxAzimuthAngle = Infinity
@@ -114,8 +173,11 @@ function CameraController({ controlsRef }: CameraControllerProps) {
     const transition = gsap.timeline({
       onComplete: () => {
         if (activeTarget === 'overview') {
-          controls.minAzimuthAngle = overviewAzimuth.min
-          controls.maxAzimuthAngle = overviewAzimuth.max
+          const azimuth = aspect < 0.85
+            ? mobileOverviewAzimuth
+            : overviewAzimuth
+          controls.minAzimuthAngle = azimuth.min
+          controls.maxAzimuthAngle = azimuth.max
         }
         controls.enableRotate = activeTarget === 'overview'
         controls.enableZoom = true
@@ -178,7 +240,7 @@ function CameraController({ controlsRef }: CameraControllerProps) {
         !zoomingOut ||
         useSceneStore.getState().cameraTransitioning ||
         zoomResetRequested.current ||
-        distance < maxCameraDistance - 0.02
+        distance < maxDistance - 0.02
       ) {
         return
       }
@@ -191,7 +253,7 @@ function CameraController({ controlsRef }: CameraControllerProps) {
     return () => {
       controls.removeEventListener('change', handleControlsChange)
     }
-  }, [controlsRef, setActiveTarget])
+  }, [controlsRef, maxDistance, setActiveTarget])
 
   return null
 }
@@ -301,22 +363,22 @@ function CeilingDownlights() {
     <group name="ceiling-downlights">
       {positions.map(([x, y, z], index) => (
         <group key={index}>
-        <mesh position={[x, y, z]}>
-          <cylinderGeometry args={[0.16, 0.16, 0.035, 12]} />
-          <meshStandardMaterial
-            color="#d9c49b"
-            emissive={index === 1 ? '#60a5fa' : '#ffcf83'}
-            emissiveIntensity={1.2}
-            roughness={0.4}
+          <mesh position={[x, y, z]}>
+            <cylinderGeometry args={[0.16, 0.16, 0.035, 12]} />
+            <meshStandardMaterial
+              color="#d9c49b"
+              emissive={index === 1 ? '#60a5fa' : '#ffcf83'}
+              emissiveIntensity={1.2}
+              roughness={0.4}
+            />
+          </mesh>
+          <pointLight
+            color={index === 1 ? '#9bbff0' : '#ffcf83'}
+            intensity={2.8}
+            distance={8.5}
+            decay={2}
+            position={[x, y - 0.2, z]}
           />
-        </mesh>
-        <pointLight
-          color={index === 1 ? '#9bbff0' : '#ffcf83'}
-          intensity={2.8}
-          distance={8.5}
-          decay={2}
-          position={[x, y - 0.2, z]}
-        />
         </group>
       ))}
     </group>
@@ -393,21 +455,7 @@ export function RoomScene() {
       />
       <InteractiveProps />
 
-      <OrbitControls
-        ref={controlsRef}
-        makeDefault
-        enableDamping
-        enablePan={false}
-        enableRotate
-        enableZoom
-        minDistance={2}
-        maxDistance={maxCameraDistance}
-        minAzimuthAngle={overviewAzimuth.min}
-        maxAzimuthAngle={overviewAzimuth.max}
-        minPolarAngle={0.65}
-        maxPolarAngle={Math.PI / 2 - 0.12}
-        target={cameraPresets.overview.target}
-      />
+      <ResponsiveOrbitControls controlsRef={controlsRef} />
       <CameraController controlsRef={controlsRef} />
     </Canvas>
   )
